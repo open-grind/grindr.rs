@@ -683,7 +683,7 @@ checksum = "0cc23270f6e1808e30a928bdc84dea0b9b4136a8bc82338574f23baf47bbd280"
 
 [[package]]
 name = "grindr"
-version = "0.36.0+26.26.0.198829"
+version = "0.37.0+26.27.0.200178"
 dependencies = [
  "base64",
  "bytes",

@@ -8,14 +8,14 @@ use crate::error::GrindrError;
 /// Changing it is a breaking change (it can change how requests behave), so it
 /// bumps the crate's breaking version too. The `+<apk>` suffix on the package
 /// version mirrors this string but means nothing to Cargo on its own.
-pub const APP_VERSION: &str = "26.26.0.198829";
-pub(crate) const BUILD_NUMBER: &str = "198829";
+pub const APP_VERSION: &str = "26.27.0.200178";
+pub(crate) const BUILD_NUMBER: &str = "200178";
 const OKHTTP_USER_AGENT: &str = "okhttp/5.5.1";
 
 const MEDIA_ACCEPT: &str = "image/webp,image/*;q=0.8";
 
 /// Builds the `User-Agent` the app sends, e.g.
-/// `grindr3/26.26.0.198829;198829;Free;Android 14;Pixel 8;Google`.
+/// `grindr3/26.27.0.200178;200178;Free;Android 14;Pixel 8;Google`.
 ///
 /// `subscription_tier` is usually `"Free"`.
 pub fn build_user_agent(
