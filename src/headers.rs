@@ -119,11 +119,12 @@ impl GrindrHeaders {
 		));
 		items.push((
 			HeaderName::from_static("l-locale"),
-			HeaderValue::from_static("en_US"),
+			HeaderValue::from_str(&device.locale).map_err(invalid_header)?,
 		));
 		items.push((
 			HeaderName::from_static("accept-language"),
-			HeaderValue::from_static("en-US"),
+			HeaderValue::from_str(&device.accept_language)
+				.map_err(invalid_header)?,
 		));
 		items.push((
 			HeaderName::from_static("accept-encoding"),

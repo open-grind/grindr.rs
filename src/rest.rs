@@ -48,6 +48,7 @@ pub struct RawResponse {
 	pub body: Vec<u8>,
 }
 
+#[derive(Clone)]
 pub struct Fingerprint {
 	/// ALPN: `["h2", "http/1.1"]`
 	pub http: Client,

@@ -489,9 +489,10 @@ pub struct DeviceInfo {
 	pub manufacturer: String,
 	/// IANA timezone name sent in the `L-Time-Zone` header.
 	pub timezone: String,
-	/// Locale string, e.g. `"en_US"`.
+	/// Language and region sent in the `L-Locale` header, e.g. `"en_US"`.
 	pub locale: String,
-	/// `Accept-Language` value, e.g. `"en-US"`.
+	/// Language tag sent in the `Accept-Language` header, e.g. `"en-US"`.
+	/// Grindr answers in this language where it has a translation.
 	pub accept_language: String,
 	/// Build fingerprint id, e.g. `"TQ3A.230901.001"`.
 	#[serde(default)]
@@ -524,6 +525,13 @@ impl DeviceInfo {
 			accept_language: "en-US".to_owned(),
 			build_id: build_id.to_owned(),
 		}
+	}
+
+	/// Sets [`locale`](Self::locale) and
+	/// [`accept_language`](Self::accept_language), e.g. from `"fr"` and `"FR"`.
+	pub fn set_language(&mut self, language: &str, region: &str) {
+		self.locale = format!("{language}_{region}");
+		self.accept_language = format!("{language}-{region}");
 	}
 }
 

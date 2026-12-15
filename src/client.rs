@@ -430,13 +430,12 @@ impl GrindrClient {
 	/// sockets that idled through a suspend are often dead with neither end
 	/// having noticed, stalling the first request that inherits one.
 	pub async fn reset_transport(&self) -> Result<(), GrindrError> {
-		let device = self.inner.fingerprint().await.device.clone();
-		let fingerprint = build_fingerprint(
-			device,
+		let mut guard = self.inner.fingerprint.write().await;
+		*guard = build_fingerprint(
+			guard.device.clone(),
 			self.inner.timeouts,
 			&self.inner.media_liveness,
 		)?;
-		*self.inner.fingerprint.write().await = fingerprint;
 		Ok(())
 	}
 
@@ -674,6 +673,27 @@ impl GrindrClient {
 		Ok(old_fp.device.clone())
 	}
 
+	/// Sends later requests in another language, keeping the rest of the device
+	/// identity, the session, and the open connections. The official app sends
+	/// the phone's language, always with a region: `"fr-FR"`, not `"fr"`.
+	///
+	/// [`rotate_device`](Self::rotate_device) replaces the language with the new
+	/// device's. Returns the device to persist.
+	pub async fn set_language(
+		&self,
+		language: &str,
+		region: &str,
+	) -> DeviceInfo {
+		let mut guard = self.inner.fingerprint.write().await;
+		let mut device = guard.device.clone();
+		device.set_language(language, region);
+		*guard = Arc::new(Fingerprint {
+			device: device.clone(),
+			..(**guard).clone()
+		});
+		device
+	}
+
 	/// [`sign_out`](Self::sign_out) then
 	/// [`rotate_device`](Self::rotate_device): clears the session and rotates
 	/// the device identity and transport so the next sign-in cannot be
@@ -836,6 +856,40 @@ mod tests {
 			.iter()
 			.filter(|r| r.path == path)
 			.count()
+	}
+
+	#[tokio::test]
+	async fn requests_carry_the_language_set_last() {
+		let device = DeviceInfo::generate();
+		let device_id = device.device_id.clone();
+		let client = GrindrClient::new(device, Some(fake_session())).unwrap();
+		let request = async || {
+			client
+				.request(Method::GET, "/v1/tags")
+				.send()
+				.await
+				.unwrap()
+		};
+
+		request().await;
+		let updated = client.set_language("fr", "FR").await;
+		request().await;
+		client.reset_transport().await.unwrap();
+		request().await;
+
+		assert_eq!(updated.device_id, device_id);
+		assert_eq!(updated.locale, client.current_device().await.locale);
+		let languages: Vec<_> = crate::testserver::requests_from(&device_id)
+			.iter()
+			.map(|request| {
+				["l-locale", "accept-language"]
+					.map(|name| request.header(name).unwrap().to_owned())
+			})
+			.collect();
+		assert_eq!(
+			languages,
+			[["en_US", "en-US"], ["fr_FR", "fr-FR"], ["fr_FR", "fr-FR"]]
+		);
 	}
 
 	#[tokio::test]
