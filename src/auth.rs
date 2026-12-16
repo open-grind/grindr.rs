@@ -20,6 +20,8 @@ pub enum SessionKind {
 	Google,
 	/// Facebook third-party sign-in.
 	Facebook,
+	/// Sign in with Apple, with an authorization code for Grindr's web client.
+	Apple,
 }
 
 impl SessionKind {
@@ -31,6 +33,7 @@ impl SessionKind {
 			SessionKind::Email => None,
 			SessionKind::Facebook => Some(1),
 			SessionKind::Google => Some(2),
+			SessionKind::Apple => Some(5),
 		}
 	}
 }
@@ -680,7 +683,9 @@ pub(crate) async fn refresh_session(
 			)
 			.await?
 		}
-		kind @ (SessionKind::Google | SessionKind::Facebook) => {
+		kind @ (SessionKind::Google
+		| SessionKind::Facebook
+		| SessionKind::Apple) => {
 			let third_party_user_id = third_party_user_id.ok_or_else(|| {
 				GrindrError::Auth(
 					"third-party session missing third-party user id"
@@ -1067,6 +1072,7 @@ mod tests {
 	fn vendor_ids_match_the_documented_third_party_vendors() {
 		assert_eq!(SessionKind::Facebook.third_party_vendor(), Some(1));
 		assert_eq!(SessionKind::Google.third_party_vendor(), Some(2));
+		assert_eq!(SessionKind::Apple.third_party_vendor(), Some(5));
 		assert_eq!(SessionKind::Email.third_party_vendor(), None);
 	}
 

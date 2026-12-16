@@ -558,6 +558,20 @@ impl GrindrClient {
 		.await
 	}
 
+	/// Signs in with an authorization code that Apple issued to Grindr's web
+	/// client, `com.grindrguy.grindrx.signin`, and stores the session.
+	pub async fn sign_in_with_apple(
+		&self,
+		authorization_code: &str,
+	) -> Result<SignInResult, GrindrError> {
+		self.sign_in_with_third_party_at_geohash(
+			SessionKind::Apple,
+			authorization_code,
+			None,
+		)
+		.await
+	}
+
 	/// Signs in with any third-party provider token. `kind` selects the
 	/// `thirdPartyVendor`; [`SessionKind::Email`] is rejected.
 	pub async fn sign_in_with_third_party_at_geohash(

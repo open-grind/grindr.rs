@@ -133,6 +133,7 @@ All methods are `async` except `new`, `request`, `set_active`, `is_active`, `set
 | `sign_in_with_google_at_geohash(access_token, geohash) -> Result<SignInResult>`            | Like `sign_in_with_google`, with a geohash                                                             |
 | `sign_in_with_facebook(access_token) -> Result<SignInResult>`                              | Facebook sign-in                                                                                       |
 | `sign_in_with_facebook_at_geohash(access_token, geohash) -> Result<SignInResult>`          | Like `sign_in_with_facebook`, with a geohash                                                           |
+| `sign_in_with_apple(authorization_code) -> Result<SignInResult>`                           | Sign in with Apple, with a code issued to Grindr's web client                                          |
 | `sign_in_with_third_party_at_geohash(kind, access_token, geohash) -> Result<SignInResult>` | Sign in with any third-party provider token; `kind` picks the vendor, `SessionKind::Email` is rejected |
 | `refresh_session() -> Result<SignInResult>`                                                | Force a session refresh (happens automatically otherwise)                                              |
 | `refresh_session_at_geohash(geohash) -> Result<SignInResult>`                              | Like `refresh_session`, with a geohash                                                                 |
